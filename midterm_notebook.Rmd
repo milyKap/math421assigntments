@@ -219,7 +219,6 @@ fancyRpartPlot(
 
 
 barplot(tree_model$variable.importance)
-ggsave('var_imp.png')
 ```
 
 ```{r}
@@ -258,7 +257,6 @@ results <- resamples(list(
 ))
 
 bwplot(results)
-ggsave('results.png')
 ```
 
 ```{r}
