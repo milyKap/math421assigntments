@@ -1,0 +1,132 @@
+---
+output: 
+  html_document:
+  pdf_document: default
+  word_document: default
+title: "Assignment 11: Predictive Modeling - Universal Framework"
+---
+
+***How to do it?***:
+
+- Open the Rmarkdown file of this assignment ([link](assignment11.Rmd)) in Rstudio.
+
+- Right under each **question**, insert a code chunk (you can use the hotkey `Ctrl + Alt + I` to add a code chunk) and code the solution for the question.
+
+- `Knit` the rmarkdown file (hotkey: `Ctrl + Alt + K`) to export an html.
+
+- Publish the html file to your Githiub Page.
+
+***Submission***: Submit the link on Github of the assignment to Blackboard.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+```
+
+------------------------------------------------------------------------
+
+1.  Install the package mlbench and use the follows to import the data
+
+```{r}
+library(mlbench)
+library(tidyverse)
+library(caret)
+data(PimaIndiansDiabetes)
+df <- tibble(PimaIndiansDiabetes)
+```
+
+Train and Test a decision tree and a random forest with caret. Plot the variable importance of these models.\
+
+```{r}
+set.seed(8)
+
+train_index <- createDataPartition(df$diabetes,
+  p = .8,
+  list = FALSE
+)
+
+train_data <- df[train_index, ]
+test_data <- df[-train_index, ]
+
+#decision tree
+tree1 <- train(
+  diabetes ~ .,
+  data = train_data,
+  method = "rpart2",
+  maxdepth = 3
+)
+
+tree_pred <- predict(tree1, test_data)
+cm1 <- confusionMatrix(tree_pred, test_data$diabetes)
+cm1$overall[1]
+
+tree_imp <-  varImp(tree1, scale = FALSE)
+plot(tree_imp, top = 5)
+
+#random forest
+forest1 <- train(
+  diabetes ~ .,
+  data = train_data,
+  method = "rf",
+  ntree = 1000
+)
+
+forest_pred <- predict(forest1, test_data)
+cm2 <- confusionMatrix(forest_pred, test_data$diabetes)
+cm2$overall[1]
+
+
+forest_imp <- varImp(forest1)
+plot(forest_imp, top = 5)
+```
+
+2.  Train and Test a `glmnet` model. Plot the variable importance of the model.
+
+    ```{r}
+
+    glmnet1 <- train(
+      diabetes ~ .,
+      data = train_data,
+      method = "glmnet",
+      tuneLength = 5
+    )
+
+    glmnet_pred <- predict(glmnet1, test_data)
+    cm3 <- confusionMatrix(glmnet_pred, test_data$diabetes)
+    cm3$overall[1]
+
+    glmnet_imp <- varImp(glmnet1)
+    plot(glmnet_imp, top = 5)
+    ```
+
+3.  Train and test two models that are not `ranger`, `glmnet` or `rpart` with caret. If possible, plot the variable importance of the model.
+
+    ```{r}
+    #k-nearest neighbors
+    knn1 <- train(
+      diabetes ~ .,
+      data = train_data,
+      method = "knn",
+      preProcess = c("center", "scale"),
+      tuneLength = 5
+    )
+
+
+    knn_pred <- predict(knn1, test_data)
+    cm4 <- confusionMatrix(knn_pred, test_data$diabetes)
+    cm4$overall[1]
+
+
+    #svm
+    svm1 <- train(
+      diabetes ~ .,
+      data = train_data,
+      method = "svmRadial",
+      preProcess = c("center", "scale"),
+      tuneLength = 5
+    )
+
+    svm_pred <- predict(svm1, test_data)
+    cm5 <- confusionMatrix(svm_pred, test_data$diabetes)
+    cm5$overall[1]
+
+    ```
