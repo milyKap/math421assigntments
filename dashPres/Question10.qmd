@@ -1,0 +1,350 @@
+---
+title: "Sleep Studies"
+format:
+  dashboard:
+    nav-buttons:
+      - icon: github
+        href: https://github.com/milyKap
+        aria-label: GitHub profile
+      - icon: code-slash
+        href: https://raw.githubusercontent.com/bryantstats/math421/main/assignments/final/dashboard_templates/6_combine.qmd
+        aria-label: Source code
+server: shiny
+---
+
+```{r}
+#| context: setup
+library(shiny)
+library(tidyverse)
+library(plotly)
+library(DT)
+library(lubridate)
+sleep <- read_csv(
+  "C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Sleep_health_and_lifestyle_dataset.csv",
+  na = c("", "NA", "?")
+)
+n <- nrow(sleep)
+
+bmi_choices <- sort(unique(na.omit(sleep$`BMI Category`)))
+gender_choices <- sort(unique(na.omit(sleep$Gender)))
+disorder_choices <- sort(unique(na.omit(sleep$`Sleep Disorder`)))
+
+steps_min <- min(sleep$`Daily Steps`, na.rm = TRUE)
+steps_max <- max(sleep$`Daily Steps`, na.rm = TRUE)
+
+empty_plot <- function() {
+  plotly_empty() |>
+    layout(title = list(text = "No records match these selections.", y = 0.5))
+}
+```
+
+# General Plots
+
+## {.sidebar}
+
+General graphs on the sleep studies data.
+
+## Row
+
+```{r}
+#| content: valuebox
+
+list(
+  icon = "people",
+  color = "#d9a7ca",
+  value = nrow(sleep),
+  title = "Total Participants"
+)
+```
+
+```{r}
+#| content: valuebox
+
+list(
+  icon = "heart",
+  color = "#d169a9",
+  value = paste0(
+    round(mean(sleep$Age, na.rm = TRUE), 0)
+  ) ,
+  title = "Average Age"
+)
+```
+## Row
+```{r}
+#| title: Age distribution
+plotlyOutput("p1")
+```
+
+```{r}
+#| title: Sleep quality vs sleep duration
+plotlyOutput("p2")
+```
+
+# Gender + Age
+
+## {.sidebar}
+
+Use the slider below to choose an age, and the boxes to choose gender(s):
+
+```{r}
+sliderInput(
+  "selected_age", "Age", 
+  min = 27, 
+  max = 59, 
+  value = c(27, 59)
+)
+```
+
+```{r}
+selectInput("selected_gender", "Gender:",
+  choices = c("All" = "All", gender_choices),
+  selected = "All"
+)
+```
+
+## Row
+
+```{r}
+#| title: Sleep duration and BMI
+plotlyOutput("p3")
+```
+
+# BMI
+
+## {.sidebar}
+
+Choose a BMI category to see different data
+
+```{r}
+checkboxGroupInput("selected_bmi", "Choose BMI Category:",
+  choices = bmi_choices,
+  selected = bmi_choices
+)
+```
+
+## Column {.tabset}
+
+```{r}
+#| title: Sleep quality distribution
+plotlyOutput("p4")
+```
+
+```{r}
+#| title: Stress levels and heart rate
+plotlyOutput("p5")
+```
+
+# Physical Activity
+
+## {.sidebar}
+
+Use the slider to choose a daily steps range, and the buttons to choose between sleep disorders
+
+```{r}
+sliderInput("selected_steps", "Choose a Steps Range:",
+  min = steps_min,
+  max = steps_max,
+  value = c(steps_min, steps_max)
+)
+```
+
+```{r}
+radioButtons("selected_disorder", "Choose a Disorder:",
+  choices = disorder_choices,
+  selected = disorder_choices[1]
+)
+```
+
+## Row
+
+```{r}
+#| title: Physical Activity
+plotlyOutput("p6")
+```
+
+# About
+
+
+::: {.card title="About this data set"}
+
+![](https://t3.ftcdn.net/jpg/04/15/57/30/360_F_415573029_dIwzvn0RPoJ4hYQ8lqi6rFffo2uYWeZz.jpg){width=1000}
+
+
+This data uses almost 400 people and has 13 variables, all relating to either sleep or daily habits. This includes gender, age, job, sleep duration, sleep quality, physical activity, stress, BMI, blood pressure, heart rate, daily steps, and possible sleep disorders. The main goal of this analysis was to see how a persons habits and lifestyle may affect how they sleep, and vice verse. The main reasoning behind using this data set is because as a college student, I believe sleep is very important for academic performance. I find studies and data like this very interesting to look at, despite a lot of studies being a little monotonous. There are many aspects of our lives that are directly related to our sleep, ranging from our mood to our performance on physical tasks. I find myself to have a rather irregular sleep schedule, yet I don't believe I am all that negatively affected by it. Eventually, I might wish to do my own study to see if the recommended amount of sleep each night is truly the best, since I personally believe it is not. 
+
+:::
+
+# All the Data
+
+```{r}
+#| title: Data used in the plots (filtered by the inputs on the Plots page)
+DTOutput("tbl")
+```
+
+```{r}
+#| context: server
+
+
+agegender <- reactive({
+  req(input$selected_gender, input$selected_age)
+
+  sleep |>
+    filter(
+      Age >= input$selected_age[1],
+      Age <= input$selected_age[2]
+    ) |>
+    filter(
+      input$selected_gender == "All" |
+        Gender == input$selected_gender
+    )
+})
+
+bmii <- reactive({
+  req(input$selected_bmi)
+
+  sleep |>
+    filter(`BMI Category` == input$selected_bmi)
+})
+
+stepsdis <- reactive({
+  req(input$selected_steps, input$selected_disorder)
+
+  sleep |>
+    filter(
+      `Daily Steps` >= input$selected_steps[1],
+      `Daily Steps` <= input$selected_steps[2],
+      `Sleep Disorder` == input$selected_disorder
+    )
+})
+
+output$p1 <- renderPlotly({
+  p <- ggplot(
+    sleep,
+    aes(x = Age)
+  ) +
+    geom_histogram(
+      binwidth = 1,
+      fill = "#D63384",
+      color = "#8F174F",
+      na.rm = TRUE
+    ) +
+    labs(
+      title = "age distribution",
+      x = "age",
+      y = "# of people"
+    ) +
+    theme_minimal(base_size = 14)
+
+  ggplotly(p)
+})
+
+output$p2 <- renderPlotly({
+  p <- ggplot(
+    sleep,
+    aes(x = `Quality of Sleep`, y = `Sleep Duration`)
+  ) +
+    geom_point(
+      color = "#e68abb",
+      alpha = 0.4
+    ) +
+    labs(
+      title = "sleep quality vs. duration",
+      x = "quality",
+      y = "duration"
+    ) +
+    theme_minimal(base_size = 14)
+
+  ggplotly(p)
+})
+
+
+output$p3 <- renderPlotly({
+    p <- ggplot(
+    agegender(),
+    aes(x = `BMI Category`, y = `Sleep Duration`)
+  ) +
+    geom_col(
+      stat = "summary",
+      fun = "mean",
+      aes(fill = `BMI Category`)
+    ) +
+      scale_fill_brewer(palette = "RdPu") +
+    labs(
+      title = "average sleep duration by BMI",
+      x = "BMI category",
+      y = "average sleep duration"
+    ) +
+    theme_minimal()
+
+  ggplotly(p)
+})
+
+
+output$p4 <- renderPlotly({
+  p <- ggplot(
+    bmii(),
+    aes(x = `Quality of Sleep`)
+  ) +
+    geom_histogram(
+      binwidth = 1,
+      fill = "#e68abb",
+      color = "#8F174F",
+      na.rm = TRUE
+    ) +
+    labs(
+      title = "sleep quality distribution",
+      x = "quality",
+      y = "# of people"
+    ) +
+    theme_minimal(base_size = 14)
+
+  ggplotly(p)
+})
+
+output$p5 <- renderPlotly({
+  p <- ggplot(
+    bmii(),
+    aes(x = `Stress Level`, y = `Heart Rate`)
+  ) +
+    geom_point(
+      color = "#D63384",
+      alpha = 0.6
+    ) +
+    labs(
+      title = "stress levels and heart rate",
+      x = "stress",
+      y = "heart rate"
+    ) +
+    theme_minimal()
+
+  ggplotly(p)
+})
+
+output$p6 <- renderPlotly({
+  p <- ggplot(
+    stepsdis() |>
+      group_by(Gender) |>
+      summarise(avg_activity = mean(`Physical Activity Level`, na.rm = TRUE)),
+    aes(x = Gender, y = avg_activity)
+  ) +
+    geom_col(
+      binwidth = 2,
+      aes(fill = Gender),
+      color = "#8F174F"
+    ) +
+    scale_fill_brewer(palette = "RdPu") +
+    labs(
+      title = "average physical activity level by gender",
+      x = "gender",
+      y = "average activity level"
+    ) +
+    theme_minimal()
+
+  ggplotly(p)
+})
+
+output$tbl <- renderDT({
+  sleep |>
+    datatable(options = list(pageLength = 10))
+})
+```

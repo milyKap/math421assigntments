@@ -1,0 +1,15 @@
+name: question10
+title: Question10
+username: emilykap
+account: emilykap
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a251b3-e2ba-623f-5b03-25ddf66df44f
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/emilykap/content/01a251b3-e2ba-623f-5b03-25ddf66df44f
+version: 1
+quarto_version: 1.10.19
+quarto_engines: knitr
+asMultiple: FALSE
+asStatic: FALSE
