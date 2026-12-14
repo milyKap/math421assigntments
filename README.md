@@ -29,3 +29,7 @@
 [Midterm](midterm_pres.html)
 
 [Midterm Notebook](midterm_notebook.html)
+
+[Final Presentation](final_pres.html)
+
+[Final Notebook](final_notebook.html)

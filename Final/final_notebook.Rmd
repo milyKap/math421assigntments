@@ -1,0 +1,419 @@
+---
+title: "final_notebook"
+output: html_document
+date: "2026-12-14"
+---
+```{r setup, include=FALSE}
+library(lubridate)
+library(tidyverse)
+```
+
+```{r, include=FALSE}
+injury <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/Part1/neiss2025.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  mutate(Weight = as.numeric(Weight))
+
+
+
+##### PART 1 #####
+
+### Question 1
+
+injury <- injury %>% mutate(date = mdy(Treatment_Date), 
+                            month = month(date, label = TRUE),
+                            weekday = wday(date, label = TRUE))
+injury <- injury %>% filter(!is.na(date), !is.na(Weight))
+
+### Question 2
+
+injury$Age = as.numeric(injury$Age)
+injury <- injury %>% mutate(Age = as.numeric(Age),
+    age = case_when(
+      Age == 0 ~ NA_real_,
+      Age > 200 ~ (Age - 200) / 12,
+      TRUE ~ Age
+    )
+  )
+
+injury <- injury %>% mutate(age_group = cut(Age, breaks = c(-Inf, 4, 14, 24, 44, 64, Inf),
+                                            labels = c("0-4", "5-14","15-24", "25-44", "45-64", "65+")))
+
+### Question 3
+
+url <- "https://bryantstats.github.io/math421/data/neiss/"
+body_lab <- read_csv(paste0(url, "body_part.csv"), col_types = cols(.default = "c"))
+sex_lab <- read_csv(paste0(url, "sex.csv"), col_types = cols(.default = "c"))
+diag_lab <- read_csv(paste0(url, "diagnosis.csv"), col_types = cols(.default = "c"))
+dispo_lab <- read_csv(paste0(url, "disposition.csv"), col_types = cols(.default = "c"))
+location_lab <- read_csv(paste0(url, "location.csv"), col_types = cols(.default = "c"))
+
+
+
+injury <- injury %>% 
+  left_join(body_lab, by = "Body_Part") %>%
+  left_join(sex_lab, by = "Sex") %>% 
+  left_join(diag_lab, by = "Diagnosis") %>% 
+  left_join(dispo_lab, by = "Disposition") %>% 
+  left_join(location_lab, by = "Location")
+
+
+nrow(injury)
+
+injury %>% 
+  select(Body_Part, body_part, Sex, sex, Diagnosis, diagnosis, Disposition, disposition, Location, location) %>% 
+head()
+
+### Question 4
+
+injury <- injury %>%
+  mutate(Sex         = na_if(Sex, "Not recorded"),
+         Race        = na_if(Race, "0"),
+         location    = na_if(Location, "Not recorded"),
+         disposition = na_if(Disposition, "Not recorded"),
+         body_part   = na_if(body_part, "Not recorded"))
+```
+
+### Question 5
+
+```{r}
+sum(injury$Weight)
+
+### Question 6 = July
+
+injury %>% 
+  group_by(month) %>% 
+  summarise(estimate = sum(Weight)) %>% 
+  arrange(desc(estimate))
+```
+```{r}
+### Question 7
+
+injury %>%
+  mutate(n_products = (injury$Product_1 != "0") + (injury$Product_2 != "0") + (injury$Product_3 != "0")) %>%
+  count(n_products) %>% 
+  mutate(percent = 100 * n / sum(n))
+```
+
+```{r, include=FALSE}
+##### PART 2 #####
+# Topic : Christmas
+
+### Question 8
+products <- read_csv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/products (1).csv")
+products %>% filter(str_detect(product, "Christmas"))
+
+### Question 9
+
+codes <- c("1701", "1711", "1712", "1729", "1736")
+
+d19 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2019.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d20 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2020.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d21 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2021.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d22 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2022.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d23 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2023.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d24 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2024.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d25 <- read_tsv("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/neiss2025.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+xmas <- bind_rows(d19, d20, d21, d22, d23, d24, d25)
+
+### Question 10
+
+xmas <- xmas %>% mutate(date = mdy(Treatment_Date), 
+                            month = month(date, label = TRUE),
+                            weekday = wday(date, label = TRUE))
+
+xmas <- xmas %>% filter(!is.na(date), !is.na(Weight))
+
+xmas <- xmas %>%
+  mutate(
+    Age = as.numeric(Age),
+    age = case_when(
+      Age == 0 ~ NA_real_,
+      Age > 200 ~ (Age - 200) / 12,
+      TRUE ~ Age
+    )
+  )
+
+xmas <- xmas %>% mutate(age_group = cut(Age, breaks = c(-Inf, 4, 14, 24, 44, 64, Inf),
+                                            labels = c("0-4", "5-14","15-24", "25,44", "45,64", "65+")))
+
+xmas <- xmas %>%
+  mutate(year     = year(date),
+         admitted = case_when(Disposition %in% c("2", "4", "5") ~ "yes",
+                              Disposition == "1" ~ "no"))
+
+
+xmas <- xmas %>% 
+  left_join(body_lab, by = "Body_Part") %>%
+  left_join(sex_lab, by = "Sex") %>% 
+  left_join(diag_lab, by = "Diagnosis") %>% 
+  left_join(dispo_lab, by = "Disposition") %>% 
+  left_join(location_lab, by = "Location")
+
+
+nrow(xmas)
+
+xmas %>% 
+  select(Body_Part, body_part, Sex, sex, Diagnosis, diagnosis, Disposition, disposition, Location, location) %>% 
+  head()
+```
+```{r}
+### Question 11
+
+sum(xmas$admitted == "yes", na.rm = TRUE)
+```
+```{r}
+### Question 12
+
+write_rds(xmas, "xmas.rds")
+```
+```{r}
+## 2.3
+### Question 13
+
+xmas$Weight <- as.numeric(xmas$Weight)
+
+xmas %>%
+  group_by(year) %>%
+  summarise(cases = n(), estimate = sum(Weight))
+```
+```{r}
+### Question 14 
+
+xmas %>%
+  group_by(Sex) %>%
+  summarise(estimate = sum(xmas$Weight)) %>%
+  mutate(percent = 100 * estimate / sum(estimate))
+```
+```{r}
+### Question 15
+
+xmas %>%
+  group_by(diagnosis) %>%
+  summarise(estimate = sum(Weight)) %>%
+  mutate(percent = 100 * estimate / sum(estimate)) %>%
+  arrange(desc(estimate)) %>%
+  slice_head(n = 5)
+```
+```{r}
+### Question 16
+
+xmas %>%
+  group_by(location) %>%
+  summarise(estimate = sum(Weight)) %>%
+  mutate(percent = 100 * estimate / sum(estimate))
+```
+```{r}
+### Question 17 !!!!
+
+xmas %>%
+  group_by(month) %>%
+  summarise(average_visits = sum(Weight) / 7) %>%
+  arrange(desc(average_visits))
+```
+```{r}
+### Question 18
+
+xmas %>%
+  filter(!is.na(admitted)) %>%
+  summarise(percent_admitted = 100 * sum(Weight[admitted == "yes"]) / sum(Weight))
+```
+### Question 19
+
+ Most of my findings make a lot of sense for the category I chose to look in to. Since I chose anything relating to Christmas, it makes sense that most of the injuries occurred during November, December, and January. It also makes sense that the majority of these injuries happened at home, as people usually decorate their homes for the holidays. It seems like many people get injured by potentially falling given fractures are the most diagnosed for Christmas related injuries. It also seems that not many injuries from Christmas related accidents end in admission, with only a 14.6% admission rate.
+
+```{r, include=FLASE}
+##### GRAPHS #####
+
+## THEME CODE
+
+blue_theme <- theme_minimal() +
+  theme(
+    plot.background = element_rect(fill = "aliceblue"),
+    panel.background = element_rect(fill = "aliceblue"),
+    plot.title = element_text(color = "steelblue", face = "bold"),
+    axis.title = element_text(color = "steelblue"),
+    axis.text = element_text(color = "darkslategray")
+  )
+```
+```{r}
+### Question 20
+
+yearly_visits <- xmas %>%
+  group_by(year) %>%
+  summarise(estimate = sum(Weight))
+
+ggplot(yearly_visits, aes(x = year, y = estimate)) +
+  geom_line(color = "steelblue") +
+  geom_point() +
+  labs(
+    title = "estimated christmas related ER visits by year",
+    x = "year",
+    y = "estimated ER visits",
+    ) +
+  blue_theme
+```
+```{r}
+### Question 21
+
+monthly_visits <- xmas %>%
+  group_by(month) %>%
+  summarise(average_visits = sum(Weight) / 7)
+
+ggplot(monthly_visits, aes(x = month, y = average_visits)) +
+  geom_col(fill = "lightblue", color = "steelblue") +
+  labs(
+    title = "average visits by month",
+    x = "month",
+    y = "average estimated ER visits per year",
+   ) +
+  blue_theme
+#ggsave("Final_monthly.png")
+```
+```{r}
+### Question 22
+
+xmas_gender <- xmas %>%
+  filter(sex %in% c("Male", "Female"))
+
+ggplot(xmas_gender, aes(x = age, weight = Weight)) +
+  geom_histogram(
+    binwidth = 5,
+    fill = "lightblue",
+    color = "steelblue"
+  ) +
+  facet_wrap(~ sex, ncol = 1) +
+  labs(
+    title = "age distribution by sex",
+    x = "age",
+    y = "estimated er visits"
+  ) +
+  blue_theme
+#ggsave("Final_ageinjury.png")
+```
+```{r}
+### Question 23
+
+heatmap_data <- xmas %>%
+  group_by(age_group, body_part) %>%
+  summarise(estimate = sum(Weight), .groups = "drop") %>%
+  group_by(age_group) %>%
+  mutate(percent = 100 * estimate / sum(estimate))
+
+ggplot(heatmap_data, aes(x = age_group, y = body_part, fill = percent)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "aliceblue", high = "steelblue") +
+  labs(
+    title = "body injuries by age group",
+    x = "age group",
+    y = "body part",
+    fill = "percentage"
+  ) +
+  blue_theme
+```
+```{r}
+### Question 24
+
+diagnosis_data <- xmas %>%
+  mutate(diagnosis = forcats::fct_lump_n(
+    diagnosis, 5, w = Weight
+  )) %>%
+  group_by(age_group, diagnosis) %>%
+  summarise(estimate = sum(Weight), 
+            .groups = "drop")
+
+ggplot(diagnosis_data,
+       aes(x = age_group, y = estimate, fill = diagnosis)) +
+  geom_col(position = "fill") +
+  labs(
+    title = "top 5 diagnoses by age group",
+    x = "age group",
+    y = "percentage of estimated er visits",
+    fill = "diagnosis"
+  ) +
+  blue_theme
+#ggsave("Final_diag.png")
+```
+```{r}
+### Question 25
+
+admission_data <- xmas %>%
+  filter(!is.na(admitted)) %>%
+  group_by(age_group, sex) %>%
+  summarise(percent_admitted = 100 * sum(Weight[admitted == "yes"]) / sum(Weight),
+    .groups = "drop"
+  )
+
+ggplot(admission_data,
+       aes(x = age_group, y = percent_admitted, fill = sex)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "percentage admitted by age group and sex",
+    x = "age group",
+    y = "percentage admitted",
+    fill = "sex"
+  ) +
+  blue_theme
+
+#ggsave("Final_ageadmit.png")
+```
+```{r}
+### Question 26
+
+location_data <- xmas %>%
+  group_by(sex, location) %>%
+  summarise(estimate = sum(Weight))
+
+ggplot(location_data, aes(x = location, y = estimate)) +
+  geom_col(fill = "lightblue", color = "steelblue") +
+  facet_wrap(~ sex) +
+  coord_flip() +
+  labs(
+    title = "injury location by sex",
+    x = "location",
+    y = "estimated er visits"
+  ) +
+  blue_theme
+#ggsave("Final_locat.png")
+```
+```{r}
+### Question 27
+
+xmas_long <- xmas %>%
+  pivot_longer(
+    c(Product_1, Product_2, Product_3),
+    names_to = "slot",
+    values_to = "Product"
+  ) %>%
+  filter(Product != "0", !Product %in% codes)
+
+top_ten <- xmas_long %>%
+  group_by(Product) %>%
+  summarise(estimate = sum(Weight)) %>%
+  arrange(desc(estimate)) %>%
+  slice_head(n = 10)
+
+top_ten %>%
+  mutate(Product = as.numeric(Product)) %>%
+  left_join(products, by = "Product")
+```
