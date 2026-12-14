@@ -242,7 +242,7 @@ xmas %>%
 
  Most of my findings make a lot of sense for the category I chose to look in to. Since I chose anything relating to Christmas, it makes sense that most of the injuries occurred during November, December, and January. It also makes sense that the majority of these injuries happened at home, as people usually decorate their homes for the holidays. It seems like many people get injured by potentially falling given fractures are the most diagnosed for Christmas related injuries. It also seems that not many injuries from Christmas related accidents end in admission, with only a 14.6% admission rate.
 
-```{r, include=FLASE}
+```{r, include=FALSE}
 ##### GRAPHS #####
 
 ## THEME CODE
