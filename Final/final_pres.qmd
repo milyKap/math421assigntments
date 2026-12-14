@@ -1,0 +1,80 @@
+---
+title: "Christmas Related Injuries"
+author: "Emily Kaprinski"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: fade
+    css: styles.css
+    title-slide-attributes:
+      data-background-color: "#eaf4fb"
+---
+
+# What is the NEISS data?
+
+- National Electronic Injury Surveillance System
+- a row represents a person visiting the ER
+- the weight corresponds to how many ER visits that case represents
+- a case with a higher weight represents more visits
+
+# My Topic
+
+- Christmas related injuries
+- EX: Christmas lights, decorations, trees
+
+# My Findings
+
+- 2025 has the highest estimated nationwide cases with 20428
+- December typically has the most recorded cases
+- Only about 14% of ER visits result in admission
+- Fractures make up 20% of Christmas related injuries
+
+# Visualizing the Data
+
+## # of Injuries by Month
+- December has the highest visits
+- Surrounding months: January, November
+
+```{R}
+knitr::include_graphics("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/Final_monthly.png")
+```
+
+
+## Age of people with Injuries (Split by Gender)
+- Most people who get injured are either very young or very old
+
+```{R}
+knitr::include_graphics("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/Final_ageinjury.png")
+```
+
+## Age of people admitted
+- Typically older people are actually admitted, more prone to more serious injury
+
+```{R}
+knitr::include_graphics("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/Final_ageadmit.png")
+```
+
+## Where are people getting hurt?
+- Most injuries occur at home
+- Decorating for the holidays
+
+```{R}
+knitr::include_graphics("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/Final_locat.png")
+```
+
+## What are the injuries?
+- Older groups experiencing more fractures
+- Younger groups experiencing more lacerations
+
+```{R}
+knitr::include_graphics("C:/Users/student/OneDrive - Bryant University/Documents/GitHub/math421assigntments/Final/Final_diag.png")
+```
+
+# Error/Challenge
+
+- I had some issues joining the data so that it would return words instead of numbers
+- Specifically the injuries were not converting
+- A lot of numeric values read as characters
+
+# My dashboard!! :D
